@@ -1,0 +1,28 @@
+{
+  "name": "assessment-bot-api",
+  "version": "1.0.0",
+  "description": "A backend API for a chat-based student quiz system. Teachers create quizzes,\r students answer them through a chat webhook, and teachers see class reports.",
+  "main": "index.js",
+  "scripts": {
+     "dev": "nodemon src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vishv3010/assessment-bot-api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/vishv3010/assessment-bot-api/issues"
+  },
+  "homepage": "https://github.com/vishv3010/assessment-bot-api#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
