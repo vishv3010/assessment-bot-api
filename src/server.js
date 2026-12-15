@@ -1,13 +1,10 @@
 require('dotenv').config();
 const express = require('express');
+const healthRoutes = require('./routes/healthRoutes');
 
 const app = express();
- 
-app.get('/health', (req, res) => {
-    res.status(200).json({ success: true, data: { status: 'running' } });
 
-});
-
+app.use('/health', healthRoutes);
 
 const PORT = process.env.PORT || 3000;
 
