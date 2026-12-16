@@ -1,25 +1,22 @@
-const quizzes = [
-  { id: 1, title: 'Fractions Basics', subject: 'Math', status: 'draft' },
-  { id: 2, title: 'Plants and Sunlight', subject: 'Science', status: 'published' },
-];
+const prisma = require('../config/prisma');
 
-const getAllQuizzes = () => {
-  return quizzes;
+const getAllQuizzes = async () => {
+  return prisma.quiz.findMany({
+    orderBy: { createdAt: 'desc' },
+  });
 };
 
-const getQuizById = (id) => {
-  return quizzes.find((quiz) => quiz.id === id);
+const getQuizById = async (id) => {
+  return prisma.quiz.findUnique({
+    where: { id },
+    include: { questions: true },
+  });
 };
-const createQuiz = (title, subject) => {
-  const newQuiz = {
-    id: quizzes.length + 1,
-    title: title,
-    subject: subject,
-    status: 'draft',
-  };
 
-  quizzes.push(newQuiz);
-  return newQuiz;
+const createQuiz = async (title, subject, teacherId) => {
+  return prisma.quiz.create({
+    data: { title, subject, teacherId },
+  });
 };
+
 module.exports = { getAllQuizzes, getQuizById, createQuiz };
-
