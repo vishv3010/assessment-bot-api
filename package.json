@@ -4,8 +4,9 @@
   "description": "A backend API for a chat-based student quiz system. Teachers create quizzes,\r students answer them through a chat webhook, and teachers see class reports.",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon src/server.js"
-  },
+  "dev": "nodemon src/server.js",
+  "seed": "node prisma/seed.js"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vishv3010/assessment-bot-api.git"
