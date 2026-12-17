@@ -4,9 +4,9 @@
   "description": "A backend API for a chat-based student quiz system. Teachers create quizzes,\r students answer them through a chat webhook, and teachers see class reports.",
   "main": "index.js",
   "scripts": {
-  "dev": "nodemon src/server.js",
-  "seed": "node prisma/seed.js"
-},
+    "dev": "nodemon src/server.js",
+    "seed": "node prisma/seed.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vishv3010/assessment-bot-api.git"
@@ -22,7 +22,8 @@
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
