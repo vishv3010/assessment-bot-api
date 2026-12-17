@@ -30,4 +30,30 @@ const addQuiz = async (req, res) => {
   res.status(201).json({ success: true, data: newQuiz });
 };
 
-module.exports = { getQuizzes, getQuiz, addQuiz };
+const parseId = (value) => {
+  const id = Number(value);
+  if (!Number.isInteger(id)) throw httpError(400, 'Id must be a number');
+  return id;
+};
+
+const editQuiz = async (req, res) => {
+  const id = parseId(req.params.id);
+  const { title, subject, status } = req.body;
+  const quiz = await quizService.updateQuiz(id, { title, subject, status });
+  res.status(200).json({ success: true, data: quiz });
+};
+
+const removeQuiz = async (req, res) => {
+  const id = parseId(req.params.id);
+  await quizService.deleteQuiz(id);
+  res.status(200).json({ success: true, data: { id } });
+};
+
+const createQuestion = async (req, res) => {
+  const quizId = parseId(req.params.id);
+  const { text, options, correctIndex, topic } = req.body;
+  const question = await quizService.addQuestion(quizId, { text, options, correctIndex, topic });
+  res.status(201).json({ success: true, data: question });
+};
+
+module.exports = { getQuizzes, getQuiz, addQuiz, editQuiz, removeQuiz, createQuestion };
