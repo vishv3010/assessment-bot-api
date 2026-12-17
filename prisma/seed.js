@@ -1,10 +1,13 @@
 const prisma = require('../src/config/prisma');
+const bcrypt = require('bcryptjs'); // NEW
 
 async function main() {
   // Empty every table and restart ids at 1
   await prisma.$executeRawUnsafe(
     'TRUNCATE TABLE "answers", "attempts", "assignments", "questions", "quizzes", "students", "classes", "users", "schools" RESTART IDENTITY CASCADE;'
   );
+
+  const demoHash = await bcrypt.hash('Demo@1234', 10); // NEW: fake demo password, local only
 
   const school = await prisma.school.create({
     data: { name: 'Sunrise Public School', district: 'Demo District' },
@@ -14,7 +17,7 @@ async function main() {
     data: {
       name: 'Asha Teacher',
       email: 'teacher@example.com',
-      passwordHash: 'not-set-yet',
+      passwordHash: demoHash, // CHANGED
       role: 'TEACHER',
       schoolId: school.id,
     },
@@ -24,7 +27,7 @@ async function main() {
     data: {
       name: 'Admin User',
       email: 'admin@example.com',
-      passwordHash: 'not-set-yet',
+      passwordHash: demoHash, // CHANGED
       role: 'ADMIN',
     },
   });
