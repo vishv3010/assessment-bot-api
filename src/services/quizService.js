@@ -1,16 +1,24 @@
 const prisma = require('../config/prisma');
+const httpError = require('../utils/httpError');
 
-const getAllQuizzes = async () => {
+const getAllQuizzes = async (teacherId) => {
   return prisma.quiz.findMany({
+    where: { teacherId },
     orderBy: { createdAt: 'desc' },
   });
 };
 
-const getQuizById = async (id) => {
-  return prisma.quiz.findUnique({
-    where: { id },
+const findQuizOrFail = async (id, teacherId) => {
+  const quiz = await prisma.quiz.findFirst({
+    where: { id, teacherId },
     include: { questions: true },
   });
+  if (!quiz) throw httpError(404, 'Quiz not found');
+  return quiz;
+};
+
+const getQuizById = async (id, teacherId) => {
+  return findQuizOrFail(id, teacherId);
 };
 
 const createQuiz = async (title, subject, teacherId) => {
@@ -19,17 +27,8 @@ const createQuiz = async (title, subject, teacherId) => {
   });
 };
 
-const findQuizOrFail = async (id) => {
-  const quiz = await prisma.quiz.findUnique({
-    where: { id },
-    include: { questions: true },
-  });
-  if (!quiz) throw httpError(404, 'Quiz not found');
-  return quiz;
-};
-
-const updateQuiz = async (id, changes) => {
-  const quiz = await findQuizOrFail(id);
+const updateQuiz = async (id, teacherId, changes) => {
+  const quiz = await findQuizOrFail(id, teacherId);
 
   if (changes.status === 'PUBLISHED' && quiz.questions.length === 0) {
     throw httpError(400, 'Cannot publish a quiz with no questions');
@@ -38,8 +37,8 @@ const updateQuiz = async (id, changes) => {
   return prisma.quiz.update({ where: { id }, data: changes });
 };
 
-const deleteQuiz = async (id) => {
-  const quiz = await findQuizOrFail(id);
+const deleteQuiz = async (id, teacherId) => {
+  const quiz = await findQuizOrFail(id, teacherId);
 
   if (quiz.status === 'PUBLISHED') {
     throw httpError(400, 'Only draft quizzes can be deleted');
@@ -48,8 +47,8 @@ const deleteQuiz = async (id) => {
   await prisma.quiz.delete({ where: { id } });
 };
 
-const addQuestion = async (quizId, question) => {
-  const quiz = await findQuizOrFail(quizId);
+const addQuestion = async (quizId, teacherId, question) => {
+  const quiz = await findQuizOrFail(quizId, teacherId);
 
   if (quiz.status === 'PUBLISHED') {
     throw httpError(400, 'Cannot add questions to a published quiz');

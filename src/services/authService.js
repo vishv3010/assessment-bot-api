@@ -38,5 +38,9 @@ const login = async ({ email, password }) => {
 
   return { token, user: publicUser(user) };
 };
-
-module.exports = { register, login };
+const me = async (userId) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw httpError(404, 'User not found');
+  return publicUser(user);
+};
+module.exports = { register, login, me };

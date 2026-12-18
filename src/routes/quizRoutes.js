@@ -1,4 +1,6 @@
+const { authenticate, requireRole } = require('../middleware/auth');
 const express = require('express');
+
 const quizController = require('../controllers/quizController');
 const validate = require('../middleware/validate');
 const {
@@ -8,6 +10,7 @@ const {
 } = require('../validators/quizSchemas');
 
 const router = express.Router();
+router.use(authenticate, requireRole('TEACHER'));
 
 router.get('/', quizController.getQuizzes);
 router.get('/:id', quizController.getQuiz);
