@@ -5,12 +5,12 @@ const cors = require('cors');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
 const quizRoutes = require('./routes/quizRoutes');
+const classRoutes = require('./routes/classRoutes');
+const assignmentRoutes = require('./routes/assignmentRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 const webhookRoutes = require('./routes/webhookRoutes');
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/errorHandler');
-const classRoutes = require('./routes/classRoutes');
-const assignmentRoutes = require('./routes/assignmentRoutes');
-
 
 const app = express();
 
@@ -27,9 +27,10 @@ app.use(logger);
 app.use('/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/quizzes', quizRoutes);
-app.use('/api/webhook', webhookRoutes);
 app.use('/api/classes', classRoutes);
 app.use('/api/assignments', assignmentRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/webhook', webhookRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, error: 'Route not found' });
