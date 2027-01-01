@@ -1,4 +1,5 @@
 // Builds the Express app. It does not start listening, so the tests can import it safely.
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -41,6 +42,9 @@ app.use('/api/assignments', assignmentRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/webhook', webhookRoutes);
 app.use('/api/docs', docsRoutes);
+
+// Teacher report page. The page itself is public, but its data needs a teacher login.
+app.use('/teacher', express.static(path.join(__dirname, '../public/teacher')));
 
 // Demo chat page: always on for local use. A live server must turn it on with DEMO_PAGE=true.
 if (process.env.NODE_ENV !== 'production' || process.env.DEMO_PAGE === 'true') {

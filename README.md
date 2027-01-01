@@ -71,6 +71,11 @@ npm run chat -- +910000000002 B A B C     # send answers automatically
 
 Students 1 to 3 (`+910000000001` to `+910000000003`) have not started the sample quiz. Students 4 to 8 have finished it.
 
+## See the teacher's report
+
+Open <http://localhost:3000/teacher> and log in as `teacher@example.com`. It shows the class average, weak topics,
+top students and who has not started. Press **Refresh** after a student finishes a quiz.
+
 ## Tests
 
 ```powershell

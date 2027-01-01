@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher report</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <form id="login" hidden>
+    <h1>Teacher login</h1>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <p id="loginError" class="error" role="alert"></p>
+    <button class="primary" type="submit">Log in</button>
+  </form>
+
+  <main id="report" hidden>
+    <header>
+      <div>
+        <h1>Class report</h1>
+        <p id="teacher" class="muted"></p>
+      </div>
+      <div class="actions">
+        <select id="classes" aria-label="Class"></select>
+        <button id="refresh" class="primary" type="button">Refresh</button>
+        <button id="logout" type="button">Log out</button>
+      </div>
+    </header>
+
+    <p id="reportError" class="error" role="alert"></p>
+
+    <div id="content">
+      <section class="summary">
+        <p class="label">Class average</p>
+        <p id="average"></p>
+        <p id="counts" class="muted"></p>
+      </section>
+
+      <section>
+        <h2>Topics, weakest first</h2>
+        <div id="topics"></div>
+      </section>
+
+      <section>
+        <h2>Top students</h2>
+        <ol id="top"></ol>
+      </section>
+
+      <section>
+        <h2>Quizzes given to this class</h2>
+        <div id="assignments"></div>
+      </section>
+    </div>
+  </main>
+  <script src="report.js"></script>
+</body>
+</html>
