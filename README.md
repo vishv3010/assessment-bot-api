@@ -57,6 +57,11 @@ The local sample logins are `teacher@example.com` and `admin@example.com`, passw
 
 ## Play a quiz as a student
 
+**In the browser:** open <http://localhost:3000/demo>, type `Hi` and answer on the phone.
+This page is for demos only. It works for the three fake sample students and is off on a live server unless `DEMO_PAGE=true`.
+
+**In the terminal:**
+
 With the server running, in a second terminal:
 
 ```powershell

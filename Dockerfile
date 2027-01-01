@@ -15,6 +15,7 @@ RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npx prisma genera
 
 COPY src ./src
 COPY scripts ./scripts
+COPY public ./public
 
 ENV NODE_ENV=production
 EXPOSE 3000

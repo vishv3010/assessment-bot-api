@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Bot demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section class="intro">
+      <h1>A quiz, inside a chat</h1>
+      <p>Say <strong>Hi</strong> to start. Every answer is checked on the server and saved to the teacher's report.</p>
+      <label for="student">Play as</label>
+      <select id="student">
+        <option value="+910000000001">Student One</option>
+        <option value="+910000000002">Student Two</option>
+        <option value="+910000000003">Student Three</option>
+      </select>
+      <p class="note">Demo page with fake students. In real use, a chat app connects to the same backend.</p>
+    </section>
+
+    <section class="phone" aria-label="Chat with Quiz Bot">
+      <header>
+        <span class="avatar" aria-hidden="true">Q</span>
+        <div>
+          <strong>Quiz Bot</strong>
+          <small id="status">online</small>
+        </div>
+      </header>
+      <div id="messages" role="log" aria-live="polite"></div>
+      <div id="quick"></div>
+      <form id="form">
+        <input id="text" aria-label="Message" placeholder="Type a message" maxlength="500" autocomplete="off">
+        <button type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5V10l11 2-11 2z" fill="currentColor"/></svg>
+        </button>
+      </form>
+    </section>
+  </main>
+  <script src="chat.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ const assignmentRoutes = require('./routes/assignmentRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const webhookRoutes = require('./routes/webhookRoutes');
 const docsRoutes = require('./routes/docsRoutes');
+const demoRoutes = require('./routes/demoRoutes');
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -40,6 +41,11 @@ app.use('/api/assignments', assignmentRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/webhook', webhookRoutes);
 app.use('/api/docs', docsRoutes);
+
+// Demo chat page: always on for local use. A live server must turn it on with DEMO_PAGE=true.
+if (process.env.NODE_ENV !== 'production' || process.env.DEMO_PAGE === 'true') {
+  app.use('/demo', demoRoutes);
+}
 
 app.use((req, res) => {
   res.status(404).json({ success: false, error: 'Route not found' });

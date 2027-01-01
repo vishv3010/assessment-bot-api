@@ -45,5 +45,6 @@ jobs:
           docker compose exec -T api npm run seed
           docker compose exec -T api npm run chat -- +910000000001 B A B C | tee chat.log
           grep "Your score: 4/4" chat.log
+          curl --fail --silent --location http://localhost:3000/demo | grep "Quiz Bot"
       - if: failure()
         run: docker compose logs

@@ -27,6 +27,7 @@ services:
       JWT_EXPIRES_IN: 1d
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-local-only-webhook-secret}
       CORS_ORIGIN: http://localhost:5173
+      DEMO_PAGE: "true"
     ports:
       - "3000:3000"
     healthcheck:
