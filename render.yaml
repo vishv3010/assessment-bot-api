@@ -25,6 +25,8 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 1d
+      - key: DEMO_PAGE # fine here because this server only has fake data
+        value: "true"
 
 databases:
   - name: assessment-bot-db

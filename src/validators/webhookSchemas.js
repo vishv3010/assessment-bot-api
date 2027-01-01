@@ -7,4 +7,9 @@ const chatMessageSchema = z.object({
   timestamp: z.iso.datetime().optional(),
 });
 
-module.exports = { chatMessageSchema };
+// The public demo page may only speak for the three fake students added by the seed script
+const demoMessageSchema = chatMessageSchema.extend({
+  from: z.enum(['+910000000001', '+910000000002', '+910000000003'], 'Only the sample students can use the demo'),
+});
+
+module.exports = { chatMessageSchema, demoMessageSchema };
