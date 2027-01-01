@@ -7,7 +7,7 @@
 //
 // Needs the server running (npm run dev) and WEBHOOK_SECRET in .env.
 
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const readline = require('readline/promises');
 
 const BASE_URL = process.env.API_URL || `http://localhost:${process.env.PORT || 3000}`;

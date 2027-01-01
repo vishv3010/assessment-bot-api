@@ -15,6 +15,11 @@ const register = async ({ name, email, password, schoolId }) => {
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) throw httpError(409, 'Email already in use');
 
+  if (schoolId !== undefined) {
+    const school = await prisma.school.findUnique({ where: { id: schoolId } });
+    if (!school) throw httpError(404, 'School not found');
+  }
+
   const passwordHash = await bcrypt.hash(password, 10);
 
   const user = await prisma.user.create({

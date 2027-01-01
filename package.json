@@ -1,12 +1,15 @@
 {
   "name": "assessment-bot-api",
   "version": "1.0.0",
-  "description": "A backend API for a chat-based student quiz system. Teachers create quizzes,\r students answer them through a chat webhook, and teachers see class reports.",
-  "main": "index.js",
+  "description": "A backend API for a chat-based student quiz system. Teachers create quizzes, students answer them through a chat webhook, and teachers see class reports.",
+  "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "start:prod": "prisma migrate deploy && node src/server.js",
     "seed": "node prisma/seed.js",
-    "chat": "node scripts/chat-simulator.js"
+    "chat": "node scripts/chat-simulator.js",
+    "test": "jest --runInBand --silent"
   },
   "repository": {
     "type": "git",
@@ -29,10 +32,19 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
+    "prisma": "^6.19.3",
+    "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "jest": "^30.5.2",
     "nodemon": "^3.1.11",
-    "prisma": "^6.19.3"
+    "supertest": "^7.3.2"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.1",
+      "deepmerge-ts": "^8.0.0"
+    }
   }
 }

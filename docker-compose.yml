@@ -1,0 +1,39 @@
+# Runs the API and its own PostgreSQL together: docker compose up --build
+# The passwords here are for local use only. The live server uses its own secrets.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: assessment_bot
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d assessment_bot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:local-only@db:5432/assessment_bot
+      JWT_SECRET: ${JWT_SECRET:-local-only-jwt-secret}
+      JWT_EXPIRES_IN: 1d
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-local-only-webhook-secret}
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db-data:

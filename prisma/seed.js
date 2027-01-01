@@ -1,13 +1,32 @@
+require('dotenv').config({ quiet: true });
 const prisma = require('../src/config/prisma');
 const bcrypt = require('bcryptjs');
 
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', 'db']; // "db" is the database inside Docker Compose
+
+// This script deletes all data, and the demo password is public on GitHub.
+// So any database that isn't local needs its own SEED_PASSWORD, set on purpose.
+const getSeedPassword = () => {
+  if (process.env.SEED_PASSWORD) {
+    if (process.env.SEED_PASSWORD.length < 8) throw new Error('SEED_PASSWORD must be at least 8 characters');
+    return process.env.SEED_PASSWORD;
+  }
+  const { hostname } = new URL(process.env.DATABASE_URL);
+  if (!LOCAL_HOSTS.includes(hostname)) {
+    throw new Error('This is not a local database. Set SEED_PASSWORD to confirm you want to erase and refill it.');
+  }
+  return 'Demo@1234';
+};
+
 async function main() {
+  const password = getSeedPassword();
+
   // Empty every table and restart ids at 1
   await prisma.$executeRawUnsafe(
     'TRUNCATE TABLE "answers", "attempts", "assignments", "questions", "quizzes", "students", "classes", "users", "schools" RESTART IDENTITY CASCADE;'
   );
 
-  const demoHash = await bcrypt.hash('Demo@1234', 10); // fake demo password, local only
+  const demoHash = await bcrypt.hash(password, 10);
 
   const school = await prisma.school.create({
     data: { name: 'Sunrise Public School', district: 'Demo District' },
@@ -41,6 +60,11 @@ async function main() {
       { name: 'Student One', phone: '+910000000001', classId: mathClass.id },
       { name: 'Student Two', phone: '+910000000002', classId: mathClass.id },
       { name: 'Student Three', phone: '+910000000003', classId: mathClass.id },
+      { name: 'Student Four', phone: '+910000000004', classId: mathClass.id },
+      { name: 'Student Five', phone: '+910000000005', classId: mathClass.id },
+      { name: 'Student Six', phone: '+910000000006', classId: mathClass.id },
+      { name: 'Student Seven', phone: '+910000000007', classId: mathClass.id },
+      { name: 'Student Eight', phone: '+910000000008', classId: mathClass.id },
     ],
   });
 
@@ -59,6 +83,7 @@ async function main() {
         ],
       },
     },
+    include: { questions: { orderBy: { id: 'asc' } } },
   });
 
   await prisma.quiz.create({
@@ -69,9 +94,39 @@ async function main() {
   const dueDate = new Date();
   dueDate.setDate(dueDate.getDate() + 30);
 
-  await prisma.assignment.create({
+  const assignment = await prisma.assignment.create({
     data: { quizId: fractionsQuiz.id, classId: mathClass.id, dueDate },
   });
+
+  // Students 4-8 have already finished (fake answers), so the reports have something to show.
+  // Students 1-3 have not started, so you can play the quiz as them.
+  const finishedAnswers = {
+    '+910000000004': [1, 0, 1, 2],
+    '+910000000005': [1, 1, 1, 2],
+    '+910000000006': [1, 1, 1, 0],
+    '+910000000007': [1, 1, 0, 0],
+    '+910000000008': [1, 0, 1, 0],
+  };
+
+  for (const [phone, choices] of Object.entries(finishedAnswers)) {
+    const student = await prisma.student.findUnique({ where: { phone } });
+    const answers = fractionsQuiz.questions.map((question, i) => ({
+      questionId: question.id,
+      chosenIndex: choices[i],
+      isCorrect: choices[i] === question.correctIndex,
+    }));
+
+    await prisma.attempt.create({
+      data: {
+        studentId: student.id,
+        assignmentId: assignment.id,
+        score: answers.filter((a) => a.isCorrect).length,
+        currentQuestion: answers.length,
+        finishedAt: new Date(),
+        answers: { create: answers },
+      },
+    });
+  }
 
   console.log('Seed complete');
 }

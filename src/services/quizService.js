@@ -34,6 +34,11 @@ const updateQuiz = async (id, teacherId, changes) => {
     throw httpError(400, 'Cannot publish a quiz with no questions');
   }
 
+  if (changes.status === 'DRAFT') {
+    const assigned = await prisma.assignment.count({ where: { quizId: id } });
+    if (assigned > 0) throw httpError(400, 'An assigned quiz cannot go back to draft');
+  }
+
   return prisma.quiz.update({ where: { id }, data: changes });
 };
 
