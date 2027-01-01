@@ -1,65 +1,117 @@
 // The page only shows messages. All quiz logic (questions, checking, scores) stays on the server.
 const messages = document.getElementById('messages');
-const quick = document.getElementById('quick');
 const form = document.getElementById('form');
 const input = document.getElementById('text');
 const student = document.getElementById('student');
 const statusText = document.getElementById('status');
 const sendButton = form.querySelector('button');
 
-// Adds one chat bubble. textContent (not innerHTML) means typed text can never run as code.
+let busy = false; // true while waiting for the server, so only one message goes out at a time
+
+// ---------- Drawing the chat ----------
+
+const scrollToEnd = () => { messages.scrollTop = messages.scrollHeight; };
+
+// Adds one bubble. textContent (not innerHTML) means typed text can never run as code.
 const addBubble = (text, type) => {
   const bubble = document.createElement('div');
   bubble.className = `bubble ${type}`;
   bubble.textContent = text;
   messages.append(bubble);
-  messages.scrollTop = messages.scrollHeight;
+  scrollToEnd();
 };
 
-// Shows tap buttons, for example ['Hi'] or ['A', 'B', 'C', 'D']
-const showQuickReplies = (options) => {
-  quick.replaceChildren(
-    ...options.map((option) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = option;
-      button.addEventListener('click', () => send(option));
-      return button;
-    })
-  );
+const addTyping = () => {
+  const dots = document.createElement('div');
+  dots.className = 'bubble bot typing';
+  dots.append(...[1, 2, 3].map(() => document.createElement('i')));
+  messages.append(dots);
+  scrollToEnd();
+  return dots;
 };
 
-const setBusy = (busy) => {
-  statusText.textContent = busy ? 'typing...' : 'online';
-  [sendButton, student, ...quick.children].forEach((element) => { element.disabled = busy; });
+// Adds tap buttons, for example [{ letter: 'A', label: '1/6' }, ...]
+const addOptions = (options) => {
+  const list = document.createElement('div');
+  list.className = 'options';
+  options.forEach(({ letter, label }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    if (!letter) button.className = 'start';
+    if (letter) {
+      const mark = document.createElement('b');
+      mark.textContent = letter;
+      button.append(mark);
+    }
+    button.append(label);
+    button.addEventListener('click', () => send(letter || label));
+    button.dataset.value = letter || label;
+    list.append(button);
+  });
+  messages.append(list);
+  scrollToEnd();
 };
 
-let busy = false;
+// Old choices stay visible but can't be tapped again. The "Hi" button just disappears.
+const closeOptions = (answer) => {
+  messages.querySelectorAll('.start').forEach((button) => button.parentElement.remove());
+  messages.querySelectorAll('.options button:enabled').forEach((button) => {
+    button.disabled = true;
+    button.classList.toggle('chosen', button.dataset.value === answer.toUpperCase());
+  });
+};
+
+// The server sends plain text, as it would to any chat app.
+// Each paragraph becomes a bubble, and lines like "A) 1/6" become buttons.
+const showReply = (reply) => {
+  const options = [];
+  reply.split('\n\n').forEach((paragraph) => {
+    const lines = paragraph.split('\n').filter((line) => {
+      const match = line.match(/^([A-D])\) (.*)$/);
+      if (match) options.push({ letter: match[1], label: match[2] });
+      return !match && line !== 'Reply with A, B, C or D.';
+    });
+    addBubble(lines.join('\n'), 'bot');
+  });
+  if (options.length > 0) addOptions(options);
+};
+
+// ---------- Talking to the server ----------
+
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+const setBusy = (value) => {
+  busy = value;
+  statusText.textContent = value ? 'Typing…' : 'Online';
+  sendButton.disabled = value;
+  student.disabled = value;
+};
 
 const send = async (text) => {
-  if (busy) return; // one message at a time
-  busy = true;
-  addBubble(text, 'me');
+  if (busy) return;
   setBusy(true);
+  closeOptions(text);
+  addBubble(text, 'me');
+  const typing = addTyping();
 
   try {
-    const response = await fetch('/demo/message', {
+    const request = fetch('/demo/message', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: student.value, text }),
     });
+    const [response] = await Promise.all([request, wait(500)]); // a short pause feels natural
     const body = await response.json();
     if (!body.success) throw new Error(body.error);
-
-    addBubble(body.data.reply, 'bot');
-    showQuickReplies(body.data.reply.includes('Reply with A, B, C or D') ? ['A', 'B', 'C', 'D'] : ['Hi']);
+    typing.remove();
+    showReply(body.data.reply);
   } catch (err) {
     const offline = err instanceof TypeError; // fetch could not reach the server
+    typing.remove();
     addBubble(offline ? 'Cannot reach the server. Is it running?' : err.message, 'error');
   } finally {
-    busy = false;
     setBusy(false);
-    input.focus();
+    input.focus({ preventScroll: true });
   }
 };
 
@@ -71,11 +123,27 @@ form.addEventListener('submit', (event) => {
   send(text);
 });
 
+// ---------- Starting up ----------
+
 const startChat = () => {
   messages.replaceChildren();
-  showQuickReplies(['Hi']);
-  input.focus();
+  addOptions([{ label: 'Hi' }]);
+};
+
+const updateClock = () => {
+  const now = new Date();
+  document.getElementById('clock').textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+};
+
+// Shrinks the phone slightly on short screens, but never so much that text is hard to read
+const fitPhone = () => {
+  const fit = Math.min(1, Math.max(0.75, (window.innerHeight - 40) / 792));
+  document.documentElement.style.setProperty('--fit', fit);
 };
 
 student.addEventListener('change', startChat);
+window.addEventListener('resize', fitPhone);
+setInterval(updateClock, 10000);
+updateClock();
+fitPhone();
 startChat();
