@@ -74,7 +74,9 @@ Students 1 to 3 (`+910000000001` to `+910000000003`) have not started the sample
 ## See the teacher's report
 
 Open <http://localhost:3000/teacher> and log in as `teacher@example.com`. It shows the class average, weak topics,
-top students and who has not started. Press **Refresh** after a student finishes a quiz.
+top students and who has not started. It updates by itself every 3 seconds.
+
+**Student and teacher side by side:** <http://localhost:3000/show>
 
 ## Tests
 

@@ -13,6 +13,13 @@ test('the demo page loads without any secret in it', async () => {
   expect(page.text + script.text).not.toContain('webhook-secret');
 });
 
+test('the split-screen page shows both pages', async () => {
+  const page = await api('get', '/show/');
+  expect(page.status).toBe(200);
+  expect(page.text).toContain('/demo/?embed');
+  expect(page.text).toContain('/teacher/?embed');
+});
+
 test('a sample student can play, and nobody else can', async () => {
   const start = await say('+910000000001', 'Hi');
   expect(start.body.data.reply).toContain('Q1/2');

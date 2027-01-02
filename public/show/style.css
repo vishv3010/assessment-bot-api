@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(380px, 1fr) 2.1fr;
+  color: #17181c;
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+}
+section { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.student { background: #e8e9ed; }
+.teacher { background: #f4f4f7; }
+h2 { margin: 0; padding: 14px 24px 0; font-size: 15px; font-weight: 600; color: #4a3fc4; }
+.student h2 { text-align: center; }
+iframe { flex: 1; width: 100%; border: 0; }
+
+@media (max-width: 1000px) {
+  body { height: auto; grid-template-columns: 1fr; }
+  iframe { flex: none; height: 760px; }
+}

@@ -66,3 +66,11 @@ button:disabled { opacity: .5; cursor: default; }
 .assignment dd { margin: 0; }
 
 @media (max-width: 760px) { #content { grid-template-columns: 1fr; } #report { padding: 24px 16px; } }
+
+/* A new average flashes once */
+#average.changed { animation: changed 1.8s; }
+@keyframes changed { 0%, 50% { color: var(--accent); } }
+
+/* Inside the split-screen page (/show) */
+.embed #report { max-width: none; padding: 10px 24px 24px; }
+.embed #report > header { margin-bottom: 16px; }

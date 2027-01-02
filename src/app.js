@@ -49,6 +49,7 @@ app.use('/teacher', express.static(path.join(__dirname, '../public/teacher')));
 // Demo chat page: always on for local use. A live server must turn it on with DEMO_PAGE=true.
 if (process.env.NODE_ENV !== 'production' || process.env.DEMO_PAGE === 'true') {
   app.use('/demo', demoRoutes);
+  app.use('/show', express.static(path.join(__dirname, '../public/show'))); // student and teacher side by side
 }
 
 app.use((req, res) => {

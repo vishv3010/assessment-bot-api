@@ -6,6 +6,10 @@ const student = document.getElementById('student');
 const statusText = document.getElementById('status');
 const sendButton = form.querySelector('button');
 
+// "?embed" is added by the split-screen page (/show)
+const embedded = new URLSearchParams(window.location.search).has('embed');
+document.documentElement.classList.toggle('embed', embedded);
+
 let busy = false; // true while waiting for the server, so only one message goes out at a time
 
 // ---------- Drawing the chat ----------
@@ -137,7 +141,8 @@ const updateClock = () => {
 
 // Shrinks the phone slightly on short screens, but never so much that text is hard to read
 const fitPhone = () => {
-  const fit = Math.min(1, Math.max(0.75, (window.innerHeight - 40) / 792));
+  const spare = embedded ? 84 : 40; // room for margins, and for the student picker
+  const fit = Math.min(1, Math.max(0.68, (window.innerHeight - spare) / 792));
   document.documentElement.style.setProperty('--fit', fit);
 };
 
