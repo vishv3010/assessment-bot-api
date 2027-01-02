@@ -97,20 +97,37 @@ const handleError = (error) => {
   return undefined;
 };
 
-const loadReport = async () => {
-  const url = `/api/reports/classes/${$('classes').value}`;
-  $('reportError').textContent = '';
-  $('content').classList.add('loading');
-  $('refresh').disabled = true;
+const drawAverage = (value) => {
+  const text = value === null ? '–' : `${value}%`;
+  const changed = $('average').textContent !== '' && $('average').textContent !== text;
+  $('average').textContent = text;
+  if (changed) { // a short highlight, so the change is easy to notice
+    $('average').classList.remove('changed');
+    void $('average').offsetWidth; // restarts the animation
+    $('average').classList.add('changed');
+  }
+};
+
+// quiet = true is used for the automatic updates, so the page doesn't fade every few seconds
+const loadReport = async (quiet = false) => {
+  const classId = $('classes').value;
+  const url = `/api/reports/classes/${classId}`;
+  if (!quiet) {
+    $('average').textContent = '';
+    $('content').classList.add('loading');
+    $('refresh').disabled = true;
+  }
   try {
     const [report, topics] = await Promise.all([api(url), api(`${url}/topics`)]);
-    $('average').textContent = report.classAverage === null ? '–' : `${report.classAverage}%`;
+    if (classId !== $('classes').value) return; // the teacher switched class while we waited
+    $('reportError').textContent = '';
+    drawAverage(report.classAverage);
     $('counts').textContent = `${report.totalStudents} students, ${report.attemptsCompleted} finished quizzes`;
     drawTopics(topics);
     drawTop(report.topStudents);
     drawAssignments(report.assignments, report.totalStudents);
   } catch (error) {
-    handleError(error);
+    if (getToken()) handleError(error); // ignore late replies after logging out
   } finally {
     $('content').classList.remove('loading');
     $('refresh').disabled = false;
@@ -161,9 +178,17 @@ $('login').addEventListener('submit', async (event) => {
   }
 });
 
-$('classes').addEventListener('change', loadReport);
-$('refresh').addEventListener('click', loadReport);
+$('classes').addEventListener('change', () => loadReport());
+$('refresh').addEventListener('click', () => loadReport());
 $('logout').addEventListener('click', () => showLogin());
+
+// Ask the server for new results every 3 seconds, but only while the report is on screen
+setInterval(() => {
+  const showing = !$('report').hidden && !$('content').hidden && !$('refresh').disabled;
+  if (showing && !document.hidden) loadReport(true);
+}, 3000);
+
+document.documentElement.classList.toggle('embed', new URLSearchParams(window.location.search).has('embed'));
 
 if (getToken()) openReport();
 else showLogin();
