@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend features</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>What protects the backend</h1>
+      <p>Each button sends a real request to the server and shows its real reply.</p>
+    </header>
+
+    <section class="card" id="jwt">
+      <div class="about">
+        <h2>Login gives you a token</h2>
+        <p>The server checks the password once, then gives a signed token (JWT). It is shown with every later request, like a wristband at a cinema.</p>
+      </div>
+      <form>
+        <input id="email" type="email" aria-label="Email" value="teacher@example.com" autocomplete="username" required>
+        <input id="password" type="password" aria-label="Password" placeholder="Password" autocomplete="current-password" required>
+        <button type="submit">Log in</button>
+      </form>
+      <div class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="forged">
+      <div class="about">
+        <h2>A changed token is rejected</h2>
+        <p>This changes TEACHER to ADMIN inside the token and sends it. The signature no longer matches, so the server refuses it.</p>
+      </div>
+      <button type="button" class="needs-login">Send a fake admin token</button>
+      <div class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="roles">
+      <div class="about">
+        <h2>Each role has limits</h2>
+        <p>Only an admin may add a teacher. Here a teacher tries it with their own real token.</p>
+      </div>
+      <button type="button" class="needs-login">Try as a teacher</button>
+      <div class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="validation">
+      <div class="about">
+        <h2>Bad input is stopped</h2>
+        <p>This sends a quiz with a title that is too short and an empty subject. Zod checks it before anything is saved.</p>
+      </div>
+      <button type="button" class="needs-login">Send a bad quiz</button>
+      <div class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="limit">
+      <div class="about">
+        <h2>Too many tries are blocked</h2>
+        <p>Login allows 5 tries in 15 minutes, which stops password guessing. This button uses the same limiter with a 10-second window, so you can repeat it.</p>
+      </div>
+      <button type="button">Send 6 requests</button>
+      <div class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="webhook">
+      <div class="about">
+        <h2>Strangers can't use the webhook</h2>
+        <p>Only a chat platform that knows the secret key may send student messages. This one doesn't send the key.</p>
+      </div>
+      <button type="button">Send without the key</button>
+      <div class="result" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="features.js"></script>
+</body>
+</html>
