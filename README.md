@@ -78,6 +78,11 @@ top students and who has not started. It updates by itself every 3 seconds.
 
 **Student and teacher side by side:** <http://localhost:3000/show>
 
+## See what protects the backend
+
+Open <http://localhost:3000/features>. Each button sends a real request: login token, changed token, roles,
+input checks, rate limit and webhook secret.
+
 ## Tests
 
 ```powershell
